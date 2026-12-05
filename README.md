@@ -2,6 +2,12 @@
 
 SyncPulse streams committed MySQL order changes to a React dashboard over WebSockets. The source is the MySQL binary log, so changes made directly in SQL and changes made through the REST API flow through the same pipeline.
 
+## Dashboard preview
+
+![SyncPulse dashboard showing the live connection, MySQL source, event volume, and recent order changes](docs/dashboard.png)
+
+The screenshot uses the seeded demo orders. Follow the [direct SQL demo](#demonstrate-direct-sql) below to see changes appear in two browser tabs.
+
 ## Run locally
 
 Requirements are Docker with Compose v2. From the project directory, run:
