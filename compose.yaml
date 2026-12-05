@@ -1,0 +1,29 @@
+services:
+  mysql:
+    build: ./infra/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-syncpulse-local-root}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:-syncpulse-local-app}
+      CDC_PASSWORD: ${CDC_PASSWORD:-syncpulse-local-cdc}
+    command: ["--mysql-native-password=OFF"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_APP_PASSWORD mysql --protocol=TCP -h127.0.0.1 -usyncpulse_app -Nse 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:-syncpulse-local-app}
+      CDC_PASSWORD: ${CDC_PASSWORD:-syncpulse-local-cdc}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+volumes:
+  mysql-data:
