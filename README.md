@@ -22,6 +22,20 @@ Open <http://localhost:3000>. The dashboard, REST API, and WebSocket endpoint sh
 
 The Compose port binds to loopback. The example credentials are for local demos. Change them in `.env` before first initialization if needed. MySQL initializes its accounts when the volume is empty. For a remote demo, use a private authenticated proxy and configure its origin with `ALLOWED_ORIGINS`. The app has a single trusted demo workspace and no own sign-in or role enforcement.
 
+## Host a public demo
+
+Deploy a fresh demo database and set `SYNCPULSE_PUBLIC_DEMO=1` on the app. Visitors can browse orders and subscribe to live changes. The app blocks REST writes, and the operator can still enter demo changes through the private MySQL connection. Set unique passwords before initializing the database.
+
+### GitHub Codespaces
+
+Create a Codespace from this repository. The dev container starts the read-only demo with Docker Compose and forwards port 3000. To share it, open the **Ports** tab, change port 3000's visibility to **Public**, and copy its forwarded address. The link serves the app while the Codespace is running. Codespaces usage counts toward your GitHub account's quota.
+
+If you need to start the stack manually from the Codespace terminal, run:
+
+```sh
+bash .devcontainer/start-demo.sh
+```
+
 ## Demonstrate direct SQL
 
 Open the dashboard in two tabs, then start the MySQL client:

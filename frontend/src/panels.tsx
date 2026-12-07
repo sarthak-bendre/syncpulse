@@ -169,7 +169,9 @@ export function Timeline({ recent, select, record, choose }: {
   </section>;
 }
 
-export function Playground({ orders, timeline, disabled }: { orders: Order[]; timeline: (id: number) => void; disabled: boolean }) {
+export function Playground({ orders, timeline, disabled, readOnly }: {
+  orders: Order[]; timeline: (id: number) => void; disabled: boolean; readOnly: boolean;
+}) {
   const [editing, setEditing] = useState<Order | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Order | null>(null);
   const [notice, setNotice] = useState('');
@@ -205,15 +207,15 @@ export function Playground({ orders, timeline, disabled }: { orders: Order[]; ti
   return <section className="panel">
     <div className="panel-header">
       <div><h2><Database size={17} /> Orders</h2><p><code>demo_source.orders</code> · {orders.length} records</p></div>
-      <button className="primary" onClick={() => setEditing('new')} disabled={disabled}><Plus size={16} /> New order</button>
+      {!readOnly && <button className="primary" onClick={() => setEditing('new')} disabled={disabled}><Plus size={16} /> New order</button>}
     </div>
     {notice && <p className="notice" role="status">{notice}</p>}
-    <div className="table-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Status</th><th>Actions</th></tr></thead>
+    <div className="table-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Status</th>{!readOnly && <th>Actions</th>}</tr></thead>
       <tbody>{orders.map(row => <tr key={row.id}>
         <td><button className="text-button mono" onClick={() => timeline(row.id)}>#{row.id}</button></td><td>{row.customer_name}</td><td>{row.product_name}</td>
         <td><span className={'order-status ' + row.status}>{row.status}</span></td>
-        <td><div className="row-actions"><button className="icon-button" disabled={disabled} onClick={() => setEditing(row)} aria-label={'Edit order ' + row.id}><Edit3 size={15} /></button>
-          <button className="icon-button danger" disabled={disabled} onClick={() => setDeleting(row)} aria-label={'Delete order ' + row.id}><Trash2 size={15} /></button></div></td>
+        {!readOnly && <td><div className="row-actions"><button className="icon-button" disabled={disabled} onClick={() => setEditing(row)} aria-label={'Edit order ' + row.id}><Edit3 size={15} /></button>
+          <button className="icon-button danger" disabled={disabled} onClick={() => setDeleting(row)} aria-label={'Delete order ' + row.id}><Trash2 size={15} /></button></div></td>}
       </tr>)}</tbody></table>{!orders.length && <div className="empty">No orders yet.</div>}</div>
     {editing && <Modal title={order ? 'Edit order #' + order.id : 'New order'} close={close}>
       <form className="order-form" onSubmit={save}>

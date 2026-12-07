@@ -11,7 +11,7 @@ export type Change = {
 export type Bucket = { time: string } & Record<Operation, number>;
 export type CDC = { state: string; message: string; cursor: { file: string; position: number } | null; clients: number };
 export type Overview = { seq: number; events: Change[]; orders: Order[]; buckets: Bucket[];
-  total_events: number; order_count: number; cdc: CDC };
+  total_events: number; order_count: number; cdc: CDC; public_demo: boolean };
 export type Page = { seq: number; events: Change[]; has_more: boolean };
 export const operations: Operation[] = ['INSERT', 'UPDATE', 'DELETE'];
 

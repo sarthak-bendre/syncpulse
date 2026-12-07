@@ -20,6 +20,7 @@ services:
       MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:-syncpulse-local-app}
       CDC_PASSWORD: ${CDC_PASSWORD:-syncpulse-local-cdc}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      SYNCPULSE_PUBLIC_DEMO: ${SYNCPULSE_PUBLIC_DEMO:-0}
     depends_on:
       mysql:
         condition: service_healthy

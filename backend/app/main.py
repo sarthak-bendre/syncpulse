@@ -74,6 +74,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="SyncPulse", version="0.1.0", lifespan=lifespan)
+PUBLIC_DEMO = os.getenv("SYNCPULSE_PUBLIC_DEMO", "0") == "1"
 
 
 def allowed_origin(headers):
@@ -91,8 +92,11 @@ def allowed_origin(headers):
 
 @app.middleware("http")
 async def check_writes(request: Request, call_next):
-    if request.method in {"POST", "PATCH", "DELETE"} and not allowed_origin(request.headers):
-        return JSONResponse({"detail": "Origin is not allowed"}, status_code=403)
+    if request.method in {"POST", "PATCH", "DELETE"}:
+        if PUBLIC_DEMO:
+            return JSONResponse({"detail": "The public demo is read-only"}, status_code=403)
+        if not allowed_origin(request.headers):
+            return JSONResponse({"detail": "Origin is not allowed"}, status_code=403)
     return await call_next(request)
 
 
@@ -119,7 +123,7 @@ def cdc_status():
 def dashboard(hours: int = Query(24)):
     if hours not in (1, 24, 168):
         raise HTTPException(422, "Choose a 1, 24, or 168 hour range")
-    return {**overview(hours), "cdc": stream_status()}
+    return {**overview(hours), "cdc": stream_status(), "public_demo": PUBLIC_DEMO}
 
 
 @app.get("/api/v1/orders")

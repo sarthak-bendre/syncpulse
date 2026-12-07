@@ -61,7 +61,7 @@ function App() {
         <div className={'connection ' + (live ? 'healthy' : '')}><span className="signal-dot" />{live ? 'Live stream' : source === 'Paused' ? 'Capture paused' : connection === 'Connected' ? 'Connecting to MySQL' : connection}</div>
       </header>
       <div className="content">
-        <div className="page-heading"><div><h1>{view === 'overview' ? 'Database overview' : active.label}</h1><p>{active.description}</p></div>
+        <div className="page-heading"><div><h1>{view === 'overview' ? 'Database overview' : active.label}</h1><p>{view === 'playground' && data?.public_demo ? 'Browse the sample orders in this read-only demo.' : active.description}</p></div>
           {view === 'overview' && <button className="primary" onClick={() => go('playground')}><FlaskConical size={16} /> Open playground <ArrowUpRight size={15} /></button>}</div>
         {error && <p className="error-line" role="alert">{error}</p>}
         {cdc?.state === 'resync_required' && <p className="error-line" role="alert">{cdc.message}</p>}
@@ -88,7 +88,7 @@ function App() {
           <LiveEvents events={events} select={select} explore={() => go('events')} />
         </>}
         {view === 'events' && <Explorer events={events} select={select} />}
-        {view === 'playground' && <Playground orders={data?.orders ?? []} timeline={showTimeline} disabled={!live} />}
+        {view === 'playground' && <Playground orders={data?.orders ?? []} timeline={showTimeline} disabled={!live} readOnly={data?.public_demo ?? false} />}
         {view === 'timeline' && <Timeline recent={events} select={select} record={record} choose={setRecord} />}
       </div>
     </main>
